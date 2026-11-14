@@ -1,0 +1,12 @@
+version: "3.8"
+services:
+  asterisk:
+    build: ../docker
+    image: voip-lab/asterisk:t1
+    container_name: asterisk
+    extra_hosts:
+      - "${LAB_HOST:-localhost}:127.0.1.1"
+    network_mode: host
+    volumes:
+      - ./etc:/etc/asterisk
+    restart: unless-stopped
