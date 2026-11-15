@@ -2,3 +2,10 @@ venv/
 *.log
 *.key
 *.env
+
+venv/
+__pycache__/
+*.py[cod]
+*.log
+*.key
+*.env
