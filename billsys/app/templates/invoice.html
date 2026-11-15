@@ -1,0 +1,12 @@
+<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Faktura {{invoice.id}}</title>
+<style>body{font:14px Arial;margin:40px;color:#222}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:8px;text-align:left}.total{font-size:20px;font-weight:bold;text-align:right;margin-top:24px}@media print{button{display:none}}</style></head>
+<body>
+<button onclick="window.print()">Vytisknout / Uložit jako PDF</button>
+<h1>Vyúčtování VoIP služeb</h1>
+<p><b>Doklad č.:</b> {{invoice.id}}<br><b>Zákazník:</b> {{account.number}} – {{account.name}}<br>
+<b>Období:</b> {{invoice.period_from}} až {{invoice.period_to}}<br><b>Vystaveno:</b> {{invoice.created_at}}</p>
+<table><thead><tr><th>Datum</th><th>Volané číslo</th><th>Délka (s)</th><th>Cena (Kč)</th></tr></thead>
+<tbody>{% for c in calls %}<tr><td>{{c.ended_at}}</td><td>{{c.destination}}</td><td>{{c.duration_seconds}}</td><td>{{"%.2f"|format(c.amount)}}</td></tr>{% endfor %}</tbody></table>
+<div class="total">Celkem: {{ "%.2f"|format(invoice.total) }} Kč</div>
+<p>Vygenerováno systémem VoIP Billing.</p>
+</body></html>

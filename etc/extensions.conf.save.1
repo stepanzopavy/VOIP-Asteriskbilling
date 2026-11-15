@@ -1,0 +1,53 @@
+[internal]
+exten => _100X,1,Dial(PJSIP/${EXTEN},20)
+ same => n,Hangup()
+
+exten => 600,1,Answer()
+ same => n,Playback(demo-echotest)
+ same => n,Echo()
+ same => n,Hangup()
+
+
+[bill]
+exten => 600,1,Answer()
+ same => n,Playback(demo-echotest)
+ same => n,Echo()
+ same => n,Hangup()
+
+exten => _X.,1,NoOp(VoIP Billing: ${CALLERID(num)} -> ${EXTEN})
+ same => n,Set(BILLING_HOST=http://10.10.0.60:8000)
+ same => n,Set(BILLING_KEY=8accf4345502320e78d0ad64a487038d38e7e4db5ff6ced9ac27607337fdb95a)
+ same => n,Set(CALL_ID=${UNIQUEID})
+
+ ; HTTP headers
+ same => n,Set(CURLOPT(httpheader)=Content-Type: application/json)
+ same => n,Set(CURLOPT(httpheader)=X-API-Key: ${BILLING_KEY})
+ same => n,Set(CURLOPT(httptimeout)=3)
+ same => n,Set(CURLOPT(conntimeout)=2)
+
+ ; Authorization request
+ same => n,Set(AUTH_BODY={"caller":"${CALLERID(num)}","destination":"${EXTEN}","call_id":"${CALL_ID}"})
+ same => n,NoOp(BILLING REQUEST: ${AUTH_BODY})
+ same => n,NoOp(BILLING API: ${BILLING_HOST}/api/v1/calls/authorize)
+ same => n,NoOp(BILLING API KEY: ${BILLING_KEY})
+
+ same => n,Set(AUTH_REPLY=${CURL(${BILLING_HOST}/api/v1/calls/authorize,${AUTH_BODY})})
+ same => n,NoOp(BILLING AUTHORIZE RESPONSE: ${AUTH_REPLY})
+
+ ; Check authorization
+ same => n,Set(AUTHORIZED=${JSON_DECODE(AUTH_REPLY,authorized)})
+ same => n,GotoIf($["${AUTHORIZED}" != "1"]?billing-denied)
+
+ same => n,Set(MAX_SECONDS=${JSON_DECODE(AUTH_REPLY,max_seconds)})
+ same => n,GotoIf($[${MAX_SECONDS} <= 0]?billing-denied)
+
+ ; Connect call with time limit
+ same => n,Set(MAX_MS=${MATH(${MAX_SECONDS}*1000,int)})
+ same => n,NoOp(MAXIMUM CALL TIME: ${MAX_SECONDS} seconds)
+ same => n,Dial(PJSIP/${EXTEN},,L(${MAX_MS}))
+
+ 
+ ; Denied call
+ same => n(billing-denied),NoOp(Call denied by billing or billing API unavailable)
+ same => n,Hangup(21)
+
