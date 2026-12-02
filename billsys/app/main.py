@@ -17,7 +17,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker, Session
 
 DB_PATH = os.getenv("BILLING_DB", "./billing.db")
-API_KEY = os.getenv("BILLING_API_KEY", "f663957275af9504995413ee73d8fab98e872f1b4d0ce6a46c8c9494e6d9fd46")
+API_KEY = os.environ["BILLING_API_KEY"]
 engine = create_engine(
     f"sqlite:///{DB_PATH}",
     connect_args={"check_same_thread": False, "timeout": 30},
@@ -123,10 +123,8 @@ def get_db():
 
 
 def require_api_key(x_api_key: Optional[str] = Header(default=None)):
-    if not API_KEY or API_KEY == "change-this-long-random-secret":
-        raise HTTPException(503, "Billing API key is not configured. Set BILLING_API_KEY.")
-#    if not x_api_key or not secrets.compare_digest(x_api_key, API_KEY):
-        #raise HTTPException(401, "Invalid API key")
+    if not x_api_key or not secrets.compare_digest(x_api_key, API_KEY):
+        raise HTTPException(401, "Invalid API key")
 
 
 def charge_for(rate_per_minute: Decimal, seconds: int) -> Decimal:
