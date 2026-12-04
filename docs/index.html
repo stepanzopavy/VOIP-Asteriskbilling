@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asterisk VoIP Billing System – Projektová dokumentace</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --secondary: #0f172a;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text: #334155;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --code-bg: #1e293b;
+            --code-text: #f8fafc;
+            --accent: #059669;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.65;
+            color: var(--text);
+            background-color: var(--bg);
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            color: #ffffff;
+            padding: 3.5rem 1.5rem;
+            text-align: center;
+            border-bottom: 4px solid var(--primary-light);
+        }
+
+        header .badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 0.35rem 0.9rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+
+        header h1 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.02em;
+        }
+
+        header p {
+            max-width: 720px;
+            margin: 0 auto;
+            color: #cbd5e1;
+            font-size: 1.1rem;
+        }
+
+        nav {
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        nav ul {
+            max-width: 1040px;
+            margin: 0 auto;
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 0.75rem 1rem;
+            gap: 1.25rem;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 600;
+            font-size: 0.92rem;
+            transition: color 0.2s;
+        }
+
+        nav a:hover {
+            color: var(--primary-light);
+        }
+
+        main {
+            max-width: 1040px;
+            margin: 2.5rem auto;
+            padding: 0 1.5rem;
+        }
+
+        section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2.25rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+        }
+
+        h2 {
+            color: var(--secondary);
+            font-size: 1.65rem;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.6rem;
+            border-bottom: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        h2 .num {
+            background: var(--primary);
+            color: #fff;
+            font-size: 0.95rem;
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+        }
+
+        h3 {
+            color: var(--primary);
+            font-size: 1.2rem;
+            margin: 1.5rem 0 0.75rem;
+        }
+
+        p {
+            margin-bottom: 1rem;
+        }
+
+        ul, ol {
+            margin: 0.75rem 0 1.25rem 1.5rem;
+        }
+
+        li {
+            margin-bottom: 0.45rem;
+        }
+
+        .highlight-box {
+            background-color: #eff6ff;
+            border-left: 4px solid var(--primary-light);
+            padding: 1.15rem 1.35rem;
+            border-radius: 0 8px 8px 0;
+            margin: 1.25rem 0;
+        }
+
+        .highlight-box strong {
+            color: var(--primary);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.25rem 0;
+            font-size: 0.95rem;
+        }
+
+        th, td {
+            border: 1px solid var(--border);
+            padding: 0.75rem 1rem;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f1f5f9;
+            color: var(--secondary);
+            font-weight: 700;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        pre {
+            background-color: var(--code-bg);
+            color: var(--code-text);
+            padding: 1.15rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            margin: 1rem 0 1.5rem;
+        }
+
+        code {
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+            background: #f1f5f9;
+            color: #be123c;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        pre code {
+            background: transparent;
+            color: inherit;
+            padding: 0;
+        }
+
+        .evidence-card {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            background-color: #fcfcfd;
+        }
+
+        .evidence-card h3 {
+            margin-top: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .tag {
+            font-size: 0.78rem;
+            padding: 0.25rem 0.65rem;
+            border-radius: 9999px;
+            background: #dcfce7;
+            color: #166534;
+            font-weight: 700;
+        }
+
+        figure {
+            margin: 1.25rem 0;
+            text-align: center;
+        }
+
+        figure img {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        figcaption {
+            margin-top: 0.6rem;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        .btn-link {
+            display: inline-block;
+            background-color: var(--primary);
+            color: #ffffff;
+            text-decoration: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            margin-top: 0.5rem;
+            transition: background-color 0.2s;
+        }
+
+        .btn-link:hover {
+            background-color: var(--primary-light);
+        }
+
+        .video-placeholder {
+            background: #0f172a;
+            color: #e2e8f0;
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border);
+            margin-top: 3rem;
+        }
+
+        @media (max-width: 640px) {
+            header h1 { font-size: 1.8rem; }
+            section { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="badge">Projektová dokumentace • VoIP &amp; Telekomunikační systémy</div>
+    <h1>Asterisk VoIP Billing System</h1>
+    <p>Návrh, implementace a ověření real-time účtovacího systému (prepaid/postpaid) s automatickým řízením hovorů pro ústřednu Asterisk PBX</p>
+</header>
+
+<nav>
+    <ul>
+        <li><a href="#uvod">1. Úvod</a></li>
+        <li><a href="#soucasny-stav">2. Současný stav</a></li>
+        <li><a href="#technologie">3. Technologie a konfigurace</a></li>
+        <li><a href="#dukazovy-balicek">4. Důkazový balíček</a></li>
+        <li><a href="#vlastni-nazor">5. Vlastní názor a přínos</a></li>
+        <li><a href="#zaver">6. Závěr</a></li>
+        <li><a href="#reference">7. Reference</a></li>
+    </ul>
+</nav>
+
+<main>
+
+    <!-- 1. ÚVOD -->
+    <section id="uvod">
+        <h2><span class="num">1</span> Úvod – popis tématu</h2>
+        <p>
+            Cílem tohoto projektu je návrh a realizace komplexního účtovacího systému (<strong>VoIP Billing System</strong>) integrovaného s open-source telefonní ústřednou <strong>Asterisk PBX (verze 22.5.2)</strong>. V moderních IP telefonních sítích nestačí pouze zajistit spojení mezi účastníky pomocí signalizačního protokolu SIP a přenos hlasu přes RTP, ale je nutné hovory v reálném čase autorizovat, oceňovat podle tarifního plánu a kontrolovat finanční limity volajících.
+        </p>
+        <p>
+            Projekt řeší kompletní životní cyklus zpoplatněného hovoru v rozsahu zákaznických linek <code>3001–4999</code>: od ověření oprávnění volajícího před sestavením hovoru, přes průběžný odečet kreditu během aktivní relace až po vynucené ukončení hovoru ze strany ústředny při vyčerpání zůstatku a následnou fakturaci či evidenci záznamů o hovorech (CDR).
+        </p>
+    </section>
+
+    <!-- 2. SOUČASNÝ STAV -->
+    <section id="soucasny-stav">
+        <h2><span class="num">2</span> Současný stav řešené problematiky</h2>
+        <p>
+            V praxi se pro účtování VoIP provozu na platformě Asterisk využívají dva základní přístupy, které mají své specifické limity:
+        </p>
+        <ul>
+            <li><strong>Offline zpracování CDR (Post-processing):</strong> Asterisk standardně ukládá záznamy o hovorech (<em>Call Detail Records</em>) do CSV souborů nebo databáze až po skončení hovoru. Tento model je dostatečný pro paušální a fakturační zákazníky (postpaid), avšak nelze jej použít pro kreditní účty (prepaid), protože nezabraňuje přečerpání kreditu během probíhajícího hovoru.</li>
+            <li><strong>Robustní open-source billing platformy (např. A2Billing, ASTPP, MagnusBilling):</strong> Poskytují kompletní funkcionalitu pro operátory, ale pro menší firemní nasazení nebo výukové a laboratorní scénáře jsou architektonicky složité, závislé na zastaralých verzích PHP/AGI skriptů a náročné na údržbu.</li>
+        </ul>
+        <p>
+            Moderní alternativou je oddělení telefonní ústředny od účtovací logiky pomocí lehkého REST API rozhraní (např. v jazyce Python/FastAPI), které komunikuje s Asteriskem prostřednictvím AGI/ARI nebo dialplan dotazů a umožňuje deterministickou kontrolu relací v reálném čase.
+        </p>
+    </section>
+
+    <!-- 3. TECHNOLOGIE A KONFIGURACE -->
+    <section id="technologie">
+        <h2><span class="num">3</span> Podrobný popis vybrané technologie a konfigurace</h2>
+
+        <div class="highlight-box">
+            <strong>Řešená varianta projektu:</strong> Implementace hybridního účtovacího systému (<strong>Prepaid kreditní účty + Postpaid fakturace</strong>) s podporou <strong>prémiových destinací</strong>, dynamickou kontrolou oprávnění v dialplanu a <strong>automatickým ukončením hovoru ze strany ústředny (SIP BYE)</strong> v okamžiku vyčerpání kreditu volajícího.
+        </div>
+
+        <h3>3.1 Architektura a síťová topologie</h3>
+        <p>
+            Systém běží na dedikovaném serveru s IP adresou <code>10.10.0.60</code>. Komunikace mezi jednotlivými komponentami je rozdělena do tří vrstev:
+        </p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Komponenta</th>
+                    <th>Technologie / Verze</th>
+                    <th>Síťový port / Rozhraní</th>
+                    <th>Úloha v systému</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>VoIP Ústředna</strong></td>
+                    <td>Asterisk PBX 22.5.2 (PJSIP)</td>
+                    <td><code>10.10.0.60:5060</code> (UDP)</td>
+                    <td>Registrace klientů, směrování hovorů, vynucení limitu hovoru a odeslání <code>BYE</code>.</td>
+                </tr>
+                <tr>
+                    <td><strong>Billing Backend &amp; Web UI</strong></td>
+                    <td>Python, FastAPI, Uvicorn, SQLite/SQL</td>
+                    <td><code>10.10.0.60:8000</code> (HTTP)</td>
+                    <td>Výpočet sazeb, odečet kreditu, správa účtů, generování faktur a REST API pro Asterisk.</td>
+                </tr>
+                <tr>
+                    <td><strong>Koncoví SIP klienti</strong></td>
+                    <td>Linphone Desktop (Win 11) / Linphone iOS</td>
+                    <td>VPN / LAN (<code>10.8.0.2</code>, <code>10.8.0.3</code> přes <code>10.10.0.50</code>)</td>
+                    <td>Testovací účastníci <code>3001</code> (Prepaid) a <code>4001</code> (Faktura).</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>3.2 Datový model a tarifní logika</h3>
+        <p>
+            Webová administrace (<code>http://10.10.0.60:8000</code>) rozděluje účastníky a destinace podle následujících pravidel:
+        </p>
+        <ul>
+            <li><strong>Zákaznické účty (rozsah <code>3001–4999</code>):</strong> Každý účet má definován typ platby (<code>prepaid</code> – Kredit nebo <code>invoice</code> – Faktura), příznak aktivity (<code>active</code>) a oprávnění volat na prémiové linky (<code>premium_allowed</code>). Např. účet <code>3001</code> (Stepam) využívá kreditní režim s dobíjením přes endpoint <code>POST /web/accounts/{id}/topup</code>, zatímco účty <code>3002</code>, <code>4001</code>, <code>4002</code> a <code>4005</code> pracují ve fakturačním režimu.</li>
+            <li><strong>Ceník destinací (Rates):</strong> Pro každou cílovou destinaci je definována minutová sazba v Kč/min s přesností na 4 desetinná místa (např. běžné linky <code>3001</code> za <code>1.0000 Kč/min</code>, <code>4001</code> za <code>2.0000 Kč/min</code> a prémiová linka <code>6001</code> za <code>100.0000 Kč/min</code> s příznakem <code>is_premium = true</code>).</li>
+            <li><strong>Fakturace za období:</strong> Pro účty typu <em>Faktura</em> systém přes endpoint <code>POST /web/invoices/generate</code> agreguje dosud nevyfakturované dokončené hovory ve zvoleném časovém intervalu a připraví podklad pro export do PDF.</li>
+        </ul>
+
+        <h3>3.3 Integrace s dialplanem Asterisku a mechanismus odpojení hovoru</h3>
+        <p>
+            Klíčovým prvkem řešené varianty je zamezení situaci, kdy by kreditní uživatel provolal více, než činí jeho aktuální zůstatek. Řízení probíhá ve třech fázích:
+        </p>
+        <ol>
+            <li><strong>Autorizace před spojením (Pre-call check):</strong> Při vytočení čísla (<code>INVITE</code>) se Asterisk dotáže billing API, zda je volající aktivní, zda cílová destinace nevyžaduje oprávnění <em>Premium</em> (pokud jej účet nemá, hovor je okamžitě odmítnut) a jaký je aktuální kredit volajícího.</li>
+            <li><strong>Výpočet maximální délky hovoru (<code>TIMEOUT(absolute)</code> / parametr <code>L</code> v <code>Dial()</code>):</strong> Na základě aktuálního kreditu $B$ a minutové sazby $R$ vypočítá backend maximální povolenou dobu hovoru v sekundách:
+                $$T_{\max} = \left\lfloor \frac{B}{R} \times 60 \right\rfloor$$
+                Například při kreditu <code>2.00 Kč</code> a sazbě <code>2.0000 Kč/min</code> (volání z <code>3001</code> na <code>4001</code>) ústředna povolí hovor o maximální délce přesně <code>60 s</code>.
+            </li>
+            <li><strong>Vynucené ukončení ústřednou (Mid-call termination):</strong> Jakmile vyprší časový limit $T_{\max}$ (nebo kredit během hovoru klesne na nulu), Asterisk sám iniciuje ukončení relace odesláním SIP zprávy <code>BYE</code> oběma stranám hovoru a následně zaúčtuje skutečnou délku hovoru do databáze.</li>
+        </ol>
+
+<pre><code>; Ukázka logiky dialplanu v /etc/asterisk/extensions.conf
+[from-internal]
+exten => _3XXX,1,NoOp(Odchozi hovor z ${CALLERID(num)} na ${EXTEN})
+ same => n,Set(BILLING_RES=${CURL(http://127.0.0.1:8000/api/authorize?src=${CALLERID(num)}&amp;dst=${EXTEN}&amp;callid=${UNIQUEID})})
+ same => n,GotoIf($["${BILLING_RES}" = "DENY"]?reject,1)
+ same => n,Set(MAX_SEC=${BILLING_RES})
+ ; Parametr L(ms) zajisti presne ukonceni hovoru ustrednou po vycerpani kreditu
+ same => n,Dial(PJSIP/${EXTEN},30,L(${MATH(${MAX_SEC}*1000,int)}))
+ same => n,Hangup()
+
+exten => h,1,NoOp(Ukonceni hovoru - zapis delky ${ANSWEREDTIME}s do billingu)
+ same => n,Set(POST_RES=${CURL(http://127.0.0.1:8000/api/cdr,callid=${UNIQUEID}&amp;src=${CALLERID(num)}&amp;dst=${EXTEN}&amp;duration=${ANSWEREDTIME})})
+</code></pre>
+    </section>
+
+    <!-- 4. DŮKAZOVÝ BALÍČEK -->
+    <section id="dukazovy-balicek">
+        <h2><span class="num">4</span> Důkazový balíček</h2>
+        <p>
+            Níže jsou doloženy artefakty potvrzující kontinuální vývoj aplikace, reálnou síťovou komunikaci zachycenou na rozhraní ústředny a video demonstraci celého řešení.
+        </p>
+
+        <!-- Důkaz 1: Git -->
+        <div class="evidence-card">
+            <h3>
+                <span>4.1 Verzování a historie vývoje (Git repozitář)</span>
+                <span class="tag">Týdny 10–13</span>
+            </h3>
+            <p>
+                Vývoj projektu probíhal inkrementálně napříč týdny 10 až 13. Historie repozitáře dokumentuje postupnou stavbu od prvotní kostry aplikace, přes implementaci REST API a databázového modelu účtů/tarifů, napojení na Asterisk dialplan až po finalizaci webového rozhraní pro správu kreditu a fakturaci.
+            </p>
+            <p>
+                <strong>Odkaz na repozitář:</strong> <a href="https://github.com/stepanzopavy/VOIP-Asteriskbilling" target="_blank" rel="noopener">https://github.com/stepanzopavy/VOIP-Asteriskbilling</a> 
+            </p>
+            <figure>
+                <img src="git_commity.png" alt="Historie commitů v Git repozitáři napříč týdny 10–13">
+                <figcaption>Obr. 1: Výpis historie commitů v Git repozitáři dokládající postupný vývoj systému.</figcaption>
+            </figure>
+        </div>
+
+        <!-- Důkaz 2: PCAP / Wireshark -->
+        <div class="evidence-card">
+            <h3>
+                <span>4.2 Síťová analýza SIP/RTP – Ukončení hovoru z ústředny při vyčerpání kreditu</span>
+                <span class="tag">Wireshark / tcpdump Capture</span>
+            </h3>
+            <p>
+                Zachycený síťový provoz na serveru <code>10.10.0.60</code> prokazuje přesné chování řešené varianty v praxi. Scénář zachycený v PCAP souboru obsahuje následující kroky:
+            </p>
+            <ol>
+                <li><strong>Dobití kreditu přes HTTP API:</strong> Administrátor odešle požadavek <code>POST /web/accounts/1/topup HTTP/1.1</code> s tělem <code>amount=2</code> (dobití 2,00 Kč pro linku <code>3001</code>).</li>
+                <li><strong>Sestavení hovoru (SIP INVITE):</strong> Účastník <code>3001</code> (Linphone Desktop, <code>10.8.0.3</code>) volá na linku <code>4001</code> (Linphone iOS, <code>10.8.0.2</code>). Po autentizaci <code>401 Unauthorized</code> / Digest MD5 ústředna Asterisk <code>22.5.2</code> sestaví obě ramena hovoru (<code>200 OK</code> + <code>ACK</code>) a zahájí přenos hlasu přes RTP (kodek PCMA/8000, porty <code>10068</code> a <code>10002</code>).</li>
+                <li><strong>Vynucené ukončení hovoru (SIP BYE z ústředny):</strong> Sazba na linku <code>4001</code> činí <code>2.0000 Kč/min</code>. Přesně po 60 sekundách přenosu RTP paketů vyprší kredit <code>2.00 Kč</code> a ústředna Asterisk (<code>10.10.0.60</code>) sama odešle zprávu <code>BYE</code> oběma účastníkům (<code>3001</code> i <code>4001</code>), čímž hovor deterministicky ukončí a v přehledu posledních hovorů zapíše délku <code>60 s</code> a cenu <code>2.00 Kč</code>.</li>
+            </ol>
+            <figure>
+                <img src="pcap_ukocenihovoru_zustredny.png" alt="Wireshark capture zachycující SIP BYE odeslané z ústředny Asterisk po vyčerpání kreditu">
+                <figcaption>Obr. 2: Analýza zachyceného provozu ve Wiresharku – ukončení aktivního hovoru zprávou SIP BYE iniciovanou ústřednou Asterisk po vyčerpání kreditu.</figcaption>
+            </figure>
+        </div>
+
+        <!-- Důkaz 3: Demo video -->
+        <div class="evidence-card">
+            <h3>
+                <span>4.3 Krátké demo video (2–3 minuty)</span>
+                <span class="tag">Záložní důkaz k obhajobě</span>
+            </h3>
+            <p>
+                Video zachycuje živou demonstraci funkčnosti systému: správu zákaznických účtů (<code>3001–4999</code>) a tarifů ve webovém rozhraní, zablokování neoprávněného volání na prémiovou linku <code>6001</code> (100 Kč/min), dobití kreditu a následný hovor mezi klienty Linphone s automatickým odpojením po vyčerpání kreditu a vygenerováním faktury.
+            </p>
+            <div class="video-placeholder">
+                <p><strong>Video ukázka systému (Asterisk VoIP Billing Demo)</strong></p>
+                <p style="font-size: 0.9rem; color: #94a3b8;">Pro přehrání otevřete přiložený video soubor nebo odkaz na záznam:</p>
+                <a href="demo_video.mp4" class="btn-link" target="_blank">Přehrát demo video (MP4)</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. VLASTNÍ NÁZOR -->
+    <section id="vlastni-nazor">
+        <h2><span class="num">5</span> Vlastní názor na téma a vlastní možný přínos</h2>
+        <p>
+            Při návrhu a testování systému se ukázalo, že klíčovou výzvou u VoIP billingu není samotný výpočet ceny po skončení hovoru, ale <strong>synchronizace stavu mezi signalizační vrstvou (Asterisk) a aplikační vrstvou (Billing) v reálném čase</strong>. Zatímco tradiční CDR záznamy jsou spolehlivé pro zpětnou fakturaci, u předplacených (prepaid) služeb by jakékoli zpoždění při zpracování znamenalo finanční ztrátu provozovatele.
+        </p>
+        <p>
+            <strong>Vlastní přínos řešení</strong> spočívá v návrhu čisté, modulární architektury postavené na moderním frameworku FastAPI a Uvicorn, která nevyžaduje složité kompilace externích C modulů do Asterisku. Mezi hlavní přínosy patří:
+        </p>
+        <ul>
+            <li><strong>Prevence podvodů a přečerpání (Fraud &amp; Credit Protection):</strong> Kontrola oprávnění k prémiovým destinacím (např. <code>6001</code>) ještě před vytočením kanálu a pevné zastropování délky hovoru přímo v jádře Asterisku eliminuje riziko vzniku nedobytných pohledávek.</li>
+            <li><strong>Přehledné rozhraní pro operátora:</strong> Jednotná webová administrace umožňuje v reálném čase měnit režim účtování uživatele (přepínání mezi kreditem a fakturou), okamžitě dobíjet zůstatek a generovat faktury pouze z dosud nevyfakturovaných hovorů, čímž se předchází duplicitnímu účtování.</li>
+            <li><strong>Snadná rozšiřitelnost:</strong> Díky oddělení přes HTTP API lze systém v budoucnu snadno napojit na platební bránu pro automatické dobíjení kreditu nebo rozšířit o podporu souběžných hovorů z jednoho účtu (rezervace kreditu po časových kvantech).</li>
+        </ul>
+    </section>
+
+    <!-- 6. ZÁVĚR -->
+    <section id="zaver">
+        <h2><span class="num">6</span> Závěr</h2>
+        <p>
+            V rámci projektu byl úspěšně navržen, implementován a otestován funkční účtovací systém pro ústřednu Asterisk PBX 22.5.2. Řešení pokrývá jak kreditní (prepaid), tak fakturační (postpaid) model účtování pro zákaznický rozsah linek <code>3001–4999</code> včetně řízení přístupu k prémiovým destinacím.
+        </p>
+        <p>
+            Provedené testy a analýza zachyceného síťového provozu ve Wiresharku potvrdily, že ústředna korektně komunikuje s billing backendem, přesně vynucuje časový limit odpovídající aktuálnímu zůstatku volajícího a při jeho vyčerpání spolehlivě ukončuje hovor zprávou <code>SIP BYE</code>. Všechny požadované artefakty včetně historie v Gitu, síťového zachycení a video ukázky jsou součástí této dokumentace.
+        </p>
+    </section>
+
+    <!-- 7. REFERENCE -->
+    <section id="reference">
+        <h2><span class="num">7</span> Reference</h2>
+        <ol>
+            <li>Sangoma Technologies. <em>Asterisk 22 Documentation – PJSIP, Dialplan Applications (Dial, Hangup) and CDR</em> [online]. Dostupné z: <a href="https://docs.asterisk.org/" target="_blank" rel="noopener">https://docs.asterisk.org/</a></li>
+            <li>Rosenberg, J., Schulzrinne, H., Camarillo, G., Johnston, A., Peterson, J., Sparks, R., Handley, M., &amp; Schooler, E. <em>RFC 3261: SIP: Session Initiation Protocol</em>. IETF, 2002. Dostupné z: <a href="https://datatracker.ietf.org/doc/html/rfc3261" target="_blank" rel="noopener">https://datatracker.ietf.org/doc/html/rfc3261</a></li>
+            <li>Schulzrinne, H., Casner, S., Frederick, R., &amp; Jacobson, V. <em>RFC 3550: RTP: A Transport Protocol for Real-Time Applications</em>. IETF, 2003. Dostupné z: <a href="https://datatracker.ietf.org/doc/html/rfc3550" target="_blank" rel="noopener">https://datatracker.ietf.org/doc/html/rfc3550</a></li>
+            <li>Ramírez, S. <em>FastAPI Framework Documentation</em> [online]. Dostupné z: <a href="https://fastapi.tiangolo.com/" target="_blank" rel="noopener">https://fastapi.tiangolo.com/</a></li>
+            <li>Wireshark Foundation. <em>Wireshark User's Guide – VoIP Calls and SIP/RTP Analysis</em> [online]. Dostupné z: <a href="https://www.wireshark.org/docs/" target="_blank" rel="noopener">https://www.wireshark.org/docs/</a></li>
+        </ol>
+    </section>
+
+</main>
+
+<footer>
+    <p>Projektová dokumentace – Asterisk VoIP Billing System • Vytvořeno v roce 2026</p>
+</footer>
+
+</body>
+</html>
